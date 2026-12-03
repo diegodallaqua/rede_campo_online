@@ -5,10 +5,9 @@ import '../models/research_areas.dart';
 class ResearchAreasRepository {
   final _api = const ApiClient();
 
-  Future<List<ResearchAreas>> findAll() => _api.getList(
+  Future<List<ResearchAreas>> findAll() => _api.getAllPages(
         researchAreasURL,
         ResearchAreas.fromMap,
-        query: {'take': 100},
         errorMessage: 'Erro ao buscar Áreas de Pesquisa',
       );
 }

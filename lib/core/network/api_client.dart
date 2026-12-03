@@ -40,6 +40,38 @@ class ApiClient {
     }
   }
 
+  /// GET de todas as páginas de uma listagem paginada (`{data, total}`).
+  /// A API limita `take` a 100, então catálogos maiores exigem várias páginas.
+  Future<List<T>> getAllPages<T>(
+    String path,
+    FromMap<T> fromMap, {
+    Map<String, Object?>? query,
+    int pageSize = 100,
+    required String errorMessage,
+  }) async {
+    final all = <T>[];
+    for (var page = 1;; page++) {
+      final json = await _send(
+        'GET',
+        path,
+        query: {...?query, 'page': page, 'take': pageSize},
+        errorMessage: errorMessage,
+      );
+      if (json is! Map || json['data'] is! List) throw errorMessage;
+      final items = json['data'] as List;
+      try {
+        all.addAll(items.map((e) => fromMap(e as Map<String, dynamic>)));
+      } catch (e, s) {
+        log('ApiClient: resposta inválida em GET $path', error: e, stackTrace: s);
+        throw errorMessage;
+      }
+      final total = json['total'];
+      if (items.length < pageSize || (total is num && all.length >= total)) {
+        return all;
+      }
+    }
+  }
+
   /// GET de um registro (desembrulha `{data: {...}}`). Null se vier vazio.
   Future<Map<String, dynamic>?> getOne(
     String path, {

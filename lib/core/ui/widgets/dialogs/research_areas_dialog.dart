@@ -75,9 +75,18 @@ class _ResearchAreasDialogState extends State<ResearchAreasDialog> {
     });
   }
 
-  List<ResearchAreas> get _result => widget.availableAreas
-      .where((a) => a.id != null && _selectedIds.contains(a.id))
-      .toList();
+  // Une as listas para não descartar seleções ausentes de `availableAreas`
+  // (ex.: catálogo ainda carregando ao abrir o diálogo).
+  List<ResearchAreas> get _result {
+    final byId = <int, ResearchAreas>{
+      for (final a in [...widget.selectedAreas, ...widget.availableAreas])
+        if (a.id != null) a.id!: a,
+    };
+    return [
+      for (final id in _selectedIds)
+        if (byId[id] != null) byId[id]!,
+    ];
+  }
 
   @override
   Widget build(BuildContext context) {
