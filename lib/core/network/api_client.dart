@@ -62,7 +62,8 @@ class ApiClient {
       try {
         all.addAll(items.map((e) => fromMap(e as Map<String, dynamic>)));
       } catch (e, s) {
-        log('ApiClient: resposta inválida em GET $path', error: e, stackTrace: s);
+        log('ApiClient: resposta inválida em GET $path',
+            error: e, stackTrace: s);
         throw errorMessage;
       }
       final total = json['total'];
