@@ -116,40 +116,53 @@ class _ContributorChip extends StatelessWidget {
             color: CustomColors.copper_spice,
           ),
           const SizedBox(width: 6),
-          Text(
-            _name,
-            style: const TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
-              color: CustomColors.copper_spice,
+          // Nome + badges num Wrap flexível: quando o espaço não basta, os
+          // badges descem para a linha de baixo (e nomes muito longos quebram)
+          // em vez de estourar o chip.
+          Flexible(
+            child: Wrap(
+              spacing: 6,
+              runSpacing: 4,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                Text(
+                  _name,
+                  style: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: CustomColors.copper_spice,
+                  ),
+                ),
+                if (role != null && role.isNotEmpty)
+                  _ChipBadge(
+                    label: role,
+                    backgroundColor:
+                        CustomColors.copper_spice.withOpacity(0.15),
+                    textColor: CustomColors.copper_spice,
+                  ),
+                if (_isExternal)
+                  _ChipBadge(
+                    label: 'Externo',
+                    backgroundColor:
+                        CustomColors.concrete_mist.withOpacity(0.5),
+                    textColor: CustomColors.pine_shadow.withOpacity(0.75),
+                  ),
+              ],
             ),
           ),
-          if (role != null && role.isNotEmpty) ...[
-            const SizedBox(width: 6),
-            _ChipBadge(
-              label: role,
-              backgroundColor: CustomColors.copper_spice.withOpacity(0.15),
-              textColor: CustomColors.copper_spice,
-            ),
-          ],
-          if (_isExternal) ...[
-            const SizedBox(width: 6),
-            _ChipBadge(
-              label: 'Externo',
-              backgroundColor: CustomColors.concrete_mist.withOpacity(0.5),
-              textColor: CustomColors.pine_shadow.withOpacity(0.75),
-            ),
-          ],
-          const SizedBox(width: 2),
-          InkWell(
-            borderRadius: BorderRadius.circular(10),
-            onTap: onRemove,
-            child: const Padding(
-              padding: EdgeInsets.all(2),
-              child: Icon(
-                Icons.close_rounded,
-                size: 14,
-                color: CustomColors.copper_spice,
+          const SizedBox(width: 4),
+          Tooltip(
+            message: 'Remover',
+            child: InkWell(
+              borderRadius: BorderRadius.circular(10),
+              onTap: onRemove,
+              child: const Padding(
+                padding: EdgeInsets.all(2),
+                child: Icon(
+                  Icons.close_rounded,
+                  size: 14,
+                  color: CustomColors.copper_spice,
+                ),
               ),
             ),
           ),
