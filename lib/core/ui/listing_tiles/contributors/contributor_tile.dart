@@ -22,8 +22,6 @@ class ContributorTile extends StatelessWidget {
   static const double _borderRadius = 14.0;
   static const Color _accentColor = CustomColors.fresh_sprout;
 
-  bool get _isExternal => contributor.external_author != null;
-
   String get _name =>
       contributor.member?.name ?? contributor.external_author?.name ?? '-';
 
@@ -40,7 +38,10 @@ class ContributorTile extends StatelessWidget {
   String? get _subInfo {
     final org = contributor.member?.organization?.name;
     if (org != null && org.isNotEmpty) return org;
-    final orcid = contributor.external_author?.orcid;
+    // Só o identificador: a URL completa quebraria em duas linhas.
+    final orcid = contributor.external_author?.orcid
+        ?.trim()
+        .replaceFirst(RegExp(r'^https?://(www\.)?orcid\.org/'), '');
     if (orcid != null && orcid.isNotEmpty) return orcid;
     return null;
   }
@@ -115,10 +116,10 @@ class ContributorTile extends StatelessWidget {
                             height: 1.3,
                           ),
                         ),
-                        if (contributor.contributor_role?.name != null) ...[
+                        if (contributor.displayRole != null) ...[
                           const SizedBox(height: 6),
                           _RoleBadge(
-                            label: contributor.contributor_role!.name!,
+                            label: contributor.displayRole!,
                             color: _accentColor,
                           ),
                         ],
@@ -126,7 +127,7 @@ class ContributorTile extends StatelessWidget {
                           const SizedBox(height: 4),
                           Text(
                             _subInfo!,
-                            maxLines: 2,
+                            maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             textAlign: TextAlign.center,
                             style: TextStyle(
@@ -135,10 +136,6 @@ class ContributorTile extends StatelessWidget {
                               height: 1.35,
                             ),
                           ),
-                        ],
-                        if (_isExternal) ...[
-                          const SizedBox(height: 5),
-                          _ExternalBadge(),
                         ],
                       ],
                     ),
@@ -214,37 +211,17 @@ class _RoleBadge extends StatelessWidget {
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: color.withOpacity(0.35)),
       ),
+      // Duas linhas: papéis externos longos ("Revisor técnico Externo")
+      // não cabem em uma na largura do card.
       child: Text(
         label,
-        maxLines: 1,
+        maxLines: 2,
         overflow: TextOverflow.ellipsis,
         textAlign: TextAlign.center,
         style: TextStyle(
           fontSize: 10,
           fontWeight: FontWeight.w600,
           color: color,
-        ),
-      ),
-    );
-  }
-}
-
-class _ExternalBadge extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-      decoration: BoxDecoration(
-        color: CustomColors.concrete_mist.withOpacity(0.5),
-        borderRadius: BorderRadius.circular(4),
-      ),
-      child: Text(
-        'Externo',
-        style: TextStyle(
-          fontSize: 9,
-          fontWeight: FontWeight.w600,
-          color: CustomColors.pine_shadow.withOpacity(0.5),
-          letterSpacing: 0.3,
         ),
       ),
     );

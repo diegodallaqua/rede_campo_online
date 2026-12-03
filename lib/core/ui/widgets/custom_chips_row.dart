@@ -25,36 +25,35 @@ class CustomChipsRow extends StatelessWidget {
   );
   static const double _chipHorizontalPadding = 12; // 6 de cada lado
 
-  double _chipWidth(String label, TextScaler textScaler) {
-    final painter = TextPainter(
-      text: TextSpan(text: label, style: _chipTextStyle),
-      textDirection: TextDirection.ltr,
-      maxLines: 1,
-      textScaler: textScaler,
-    )..layout();
-    return painter.width + _chipHorizontalPadding;
-  }
-
   @override
   Widget build(BuildContext context) {
     if (labels.isEmpty) return const SizedBox.shrink();
 
     final textScaler = MediaQuery.textScalerOf(context);
+    // O [Text] do chip herda o DefaultTextStyle (fonte, letterSpacing do
+    // tema); medir sem ele subestima a largura e estoura a linha.
+    final style = DefaultTextStyle.of(context).style.merge(_chipTextStyle);
+
+    double chipWidth(String label) {
+      final painter = TextPainter(
+        text: TextSpan(text: label, style: style),
+        textDirection: TextDirection.ltr,
+        maxLines: 1,
+        textScaler: textScaler,
+      )..layout();
+      return painter.width.ceilToDouble() + _chipHorizontalPadding;
+    }
 
     return LayoutBuilder(
       builder: (context, constraints) {
         final maxWidth = constraints.maxWidth;
-        final overflowWidth = _chipWidth(_overflowLabel, textScaler);
-
-        final widths = labels
-            .map((label) => _chipWidth(label, textScaler))
-            .toList(growable: false);
+        final overflowWidth = chipWidth(_overflowLabel);
 
         int visibleCount = 0;
         double used = 0;
 
         for (var i = 0; i < labels.length; i++) {
-          final needed = used + (i == 0 ? 0 : spacing) + widths[i];
+          final needed = used + (i == 0 ? 0 : spacing) + chipWidth(labels[i]);
           final hasMoreAfter = i < labels.length - 1;
           // Reserva espaço para o "..." se sobrarem chips.
           final withIndicator =
@@ -67,21 +66,17 @@ class CustomChipsRow extends StatelessWidget {
         }
 
         // Nada coube: mostra só o primeiro chip, truncado.
-        if (visibleCount == 0) {
-          return Row(
-            children: [
-              Flexible(child: CustomChip(label: labels.first, color: color)),
-            ],
-          );
-        }
+        if (visibleCount == 0) visibleCount = 1;
 
         final hasHidden = visibleCount < labels.length;
 
+        // Flexible: qualquer diferença residual de medição trunca o texto
+        // com reticências em vez de estourar a linha.
         return Row(
           children: [
             for (var i = 0; i < visibleCount; i++) ...[
               if (i > 0) SizedBox(width: spacing),
-              CustomChip(label: labels[i], color: color),
+              Flexible(child: CustomChip(label: labels[i], color: color)),
             ],
             if (hasHidden) ...[
               SizedBox(width: spacing),

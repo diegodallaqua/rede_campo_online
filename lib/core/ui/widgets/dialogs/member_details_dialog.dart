@@ -147,7 +147,8 @@ class MemberDetailsDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final displayName = _clean(name) ?? '-';
-    final role = _clean(roleLabel);
+    final role =
+        Contributors.roleLabelFor(_clean(roleLabel), isExternal: isExternal);
     final org = _clean(organization);
     final mail = _clean(email);
     final about = _clean(description);
@@ -242,18 +243,9 @@ class MemberDetailsDialog extends StatelessWidget {
                         height: 1.25,
                       ),
                     ),
-                    if (role != null || isExternal) ...[
+                    if (role != null) ...[
                       const SizedBox(height: 10),
-                      Wrap(
-                        alignment: WrapAlignment.center,
-                        spacing: 6,
-                        runSpacing: 6,
-                        children: [
-                          if (role != null)
-                            _Badge(label: role, color: accentColor),
-                          if (isExternal) const _ExternalBadge(),
-                        ],
-                      ),
+                      _Badge(label: role, color: accentColor),
                     ],
                     if (org != null) ...[
                       const SizedBox(height: 8),
@@ -446,30 +438,6 @@ class _Badge extends StatelessWidget {
           fontSize: 12,
           fontWeight: FontWeight.w600,
           color: color,
-        ),
-      ),
-    );
-  }
-}
-
-class _ExternalBadge extends StatelessWidget {
-  const _ExternalBadge();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-      decoration: BoxDecoration(
-        color: CustomColors.concrete_mist.withOpacity(0.5),
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Text(
-        'Externo',
-        style: TextStyle(
-          fontSize: 12,
-          fontWeight: FontWeight.w600,
-          color: CustomColors.pine_shadow.withOpacity(0.55),
-          letterSpacing: 0.3,
         ),
       ),
     );

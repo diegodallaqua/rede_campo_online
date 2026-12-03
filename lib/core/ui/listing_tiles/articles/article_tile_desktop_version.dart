@@ -72,7 +72,7 @@ class ArticleTileDesktopVersion extends StatelessWidget {
                       const Icon(
                         Icons.article_outlined,
                         size: 12,
-                        color: CustomColors.pine_shadow,
+                        color: CustomColors.fresh_sprout,
                       ),
                       const SizedBox(width: 5),
                       const Text(
@@ -80,7 +80,7 @@ class ArticleTileDesktopVersion extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w700,
-                          color: CustomColors.pine_shadow,
+                          color: CustomColors.fresh_sprout,
                           letterSpacing: 0.6,
                         ),
                       ),

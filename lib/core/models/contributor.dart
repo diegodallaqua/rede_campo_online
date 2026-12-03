@@ -43,6 +43,18 @@ class Contributors {
     );
   }
 
+  /// Papel exibido ao público; autores externos levam o sufixo "Externo"
+  /// (ex.: "Coorientador Externo").
+  String? get displayRole =>
+      roleLabelFor(contributor_role?.name, isExternal: external_author != null);
+
+  static String? roleLabelFor(String? role, {required bool isExternal}) {
+    final trimmed = role?.trim();
+    final hasRole = trimmed != null && trimmed.isNotEmpty;
+    if (!isExternal) return hasRole ? trimmed : null;
+    return hasRole ? '$trimmed Externo' : 'Externo';
+  }
+
   Map<String, dynamic> toMap() => {
         'publication_id': publication?.id,
         'member_id': member?.id,

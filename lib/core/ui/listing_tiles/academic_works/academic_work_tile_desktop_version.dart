@@ -110,7 +110,7 @@ class AcademicWorkTileDesktopVersion extends StatelessWidget {
                     const SizedBox(height: 6),
                     CustomChipsRow(
                       labels: areas,
-                      color: CustomColors.fresh_sprout,
+                      color: CustomColors.pine_shadow,
                     ),
                   ],
                   const Spacer(),
