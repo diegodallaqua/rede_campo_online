@@ -116,20 +116,34 @@ class _ContributorChip extends StatelessWidget {
             color: CustomColors.copper_spice,
           ),
           const SizedBox(width: 6),
-          Text(
-            _name,
-            style: const TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
-              color: CustomColors.copper_spice,
+          // Só o nome encolhe: ordem, badges e o botão de remover ficam
+          // sempre dentro do chip, mesmo com nomes longos.
+          Flexible(
+            flex: 3,
+            child: Tooltip(
+              message: _name,
+              child: Text(
+                _name,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                softWrap: false,
+                style: const TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                  color: CustomColors.copper_spice,
+                ),
+              ),
             ),
           ),
           if (role != null && role.isNotEmpty) ...[
             const SizedBox(width: 6),
-            _ChipBadge(
-              label: role,
-              backgroundColor: CustomColors.copper_spice.withOpacity(0.15),
-              textColor: CustomColors.copper_spice,
+            // Encolhe só em telas muito estreitas; o nome cede espaço antes.
+            Flexible(
+              child: _ChipBadge(
+                label: role,
+                backgroundColor: CustomColors.copper_spice.withOpacity(0.15),
+                textColor: CustomColors.copper_spice,
+              ),
             ),
           ],
           if (_isExternal) ...[
@@ -140,16 +154,19 @@ class _ContributorChip extends StatelessWidget {
               textColor: CustomColors.pine_shadow.withOpacity(0.75),
             ),
           ],
-          const SizedBox(width: 2),
-          InkWell(
-            borderRadius: BorderRadius.circular(10),
-            onTap: onRemove,
-            child: const Padding(
-              padding: EdgeInsets.all(2),
-              child: Icon(
-                Icons.close_rounded,
-                size: 14,
-                color: CustomColors.copper_spice,
+          const SizedBox(width: 4),
+          Tooltip(
+            message: 'Remover',
+            child: InkWell(
+              borderRadius: BorderRadius.circular(10),
+              onTap: onRemove,
+              child: const Padding(
+                padding: EdgeInsets.all(2),
+                child: Icon(
+                  Icons.close_rounded,
+                  size: 14,
+                  color: CustomColors.copper_spice,
+                ),
               ),
             ),
           ),
@@ -180,6 +197,9 @@ class _ChipBadge extends StatelessWidget {
       ),
       child: Text(
         label,
+        maxLines: 1,
+        softWrap: false,
+        overflow: TextOverflow.ellipsis,
         style: TextStyle(
           fontSize: 10,
           fontWeight: FontWeight.w600,
