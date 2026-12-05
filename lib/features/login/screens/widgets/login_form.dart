@@ -45,6 +45,11 @@ class _LoginFormState extends State<LoginForm> {
     if (ok && mounted) context.go(AppRoutes.admin);
   }
 
+  /// Esconde o aviso de erro assim que o usuário corrige os dados.
+  void _clearErrorOnEdit() {
+    if (loginStore.errorMessage != null) loginStore.clearError();
+  }
+
   @override
   Widget build(BuildContext context) {
     return Form(
@@ -58,6 +63,7 @@ class _LoginFormState extends State<LoginForm> {
             prefixIcon: Icons.email_outlined,
             keyboardType: TextInputType.emailAddress,
             textInputAction: TextInputAction.next,
+            onChanged: (_) => _clearErrorOnEdit(),
             validator: (value) {
               final v = value?.trim() ?? '';
               if (v.isEmpty) return 'Informe o e-mail';
@@ -84,6 +90,7 @@ class _LoginFormState extends State<LoginForm> {
                 ),
                 onPressed: loginStore.togglePasswordVisibility,
               ),
+              onChanged: (_) => _clearErrorOnEdit(),
               validator: (value) {
                 if (value == null || value.isEmpty) return 'Informe a senha';
                 return null;
@@ -97,34 +104,39 @@ class _LoginFormState extends State<LoginForm> {
             builder: (_) => Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                if (loginStore.errorMessage != null) ...[
-                  const SizedBox(height: 14),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 14, vertical: 10),
-                    decoration: BoxDecoration(
-                      color: CustomColors.danger_surface,
-                      borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: const Color(0xFFFFCCC7)),
+                AnimatedSize(
+                  duration: const Duration(milliseconds: 220),
+                  curve: Curves.easeOutCubic,
+                  alignment: Alignment.topCenter,
+                  child: AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 220),
+                    switchInCurve: Curves.easeOutCubic,
+                    switchOutCurve: Curves.easeInCubic,
+                    transitionBuilder: (child, animation) => FadeTransition(
+                      opacity: animation,
+                      child: SlideTransition(
+                        position: Tween<Offset>(
+                          begin: const Offset(0, -0.15),
+                          end: Offset.zero,
+                        ).animate(animation),
+                        child: child,
+                      ),
                     ),
-                    child: Row(
-                      children: [
-                        const Icon(Icons.error_outline_rounded,
-                            color: CustomColors.danger_red, size: 16),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            loginStore.errorMessage!,
-                            style: const TextStyle(
-                              color: CustomColors.danger_red,
-                              fontSize: 13,
+                    child: loginStore.errorMessage == null
+                        ? const SizedBox(
+                            key: ValueKey('no-error'),
+                            width: double.infinity,
+                          )
+                        : Padding(
+                            key: ValueKey(loginStore.errorMessage),
+                            padding: const EdgeInsets.only(top: 16),
+                            child: _LoginErrorBanner(
+                              message: loginStore.errorMessage!,
+                              onDismiss: loginStore.clearError,
                             ),
                           ),
-                        ),
-                      ],
-                    ),
                   ),
-                ],
+                ),
                 const SizedBox(height: 28),
                 if (loginStore.loading)
                   const Center(
@@ -146,6 +158,88 @@ class _LoginFormState extends State<LoginForm> {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Aviso de falha no login: título curto, explicação e botão para fechar.
+class _LoginErrorBanner extends StatelessWidget {
+  const _LoginErrorBanner({required this.message, required this.onDismiss});
+
+  final String message;
+  final VoidCallback onDismiss;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      liveRegion: true,
+      container: true,
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(12, 12, 4, 12),
+        decoration: BoxDecoration(
+          color: CustomColors.danger_surface,
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(
+            color: CustomColors.danger_red.withOpacity(0.25),
+          ),
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              padding: const EdgeInsets.all(6),
+              decoration: BoxDecoration(
+                color: CustomColors.danger_red.withOpacity(0.12),
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(
+                Icons.lock_outline_rounded,
+                color: CustomColors.danger_red,
+                size: 16,
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.only(top: 2),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'Não foi possível entrar',
+                      style: TextStyle(
+                        color: CustomColors.danger_red,
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      message,
+                      style: TextStyle(
+                        color: CustomColors.midnight_slate.withOpacity(0.8),
+                        fontSize: 13,
+                        height: 1.35,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            IconButton(
+              onPressed: onDismiss,
+              tooltip: 'Fechar aviso',
+              visualDensity: VisualDensity.compact,
+              splashRadius: 16,
+              icon: Icon(
+                Icons.close_rounded,
+                size: 18,
+                color: CustomColors.midnight_slate.withOpacity(0.5),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

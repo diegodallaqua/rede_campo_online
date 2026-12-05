@@ -14,6 +14,7 @@ class CustomTextField extends StatelessWidget {
     this.autofillHints,
     this.validator,
     this.onFieldSubmitted,
+    this.onChanged,
     this.maxLines = 1,
     this.minLines,
     this.autovalidateMode,
@@ -29,6 +30,7 @@ class CustomTextField extends StatelessWidget {
   final Iterable<String>? autofillHints;
   final String? Function(String?)? validator;
   final void Function(String)? onFieldSubmitted;
+  final void Function(String)? onChanged;
   final int maxLines;
   final int? minLines;
   final AutovalidateMode? autovalidateMode;
@@ -44,6 +46,7 @@ class CustomTextField extends StatelessWidget {
       validator: validator,
       autovalidateMode: autovalidateMode,
       onFieldSubmitted: onFieldSubmitted,
+      onChanged: onChanged,
       maxLines: obscureText ? 1 : maxLines,
       minLines: minLines,
       style: const TextStyle(

@@ -8,6 +8,9 @@ part 'user_manager_store.g.dart';
 class UserManagerStore = UserManagerStoreBase with _$UserManagerStore;
 
 abstract class UserManagerStoreBase with Store {
+  static const _invalidCredentialsMessage =
+      'E-mail ou senha incorretos. Confira os dados e tente novamente.';
+
   final _tokenRepository = TokenRepository();
 
   @readonly
@@ -59,8 +62,9 @@ abstract class UserManagerStoreBase with Store {
         setLoading(false);
         return true;
       }
+      setError(_invalidCredentialsMessage);
     } catch (e) {
-      setError('E-mail ou senha inválidos.');
+      setError(_invalidCredentialsMessage);
     } finally {
       setLoading(false);
     }
