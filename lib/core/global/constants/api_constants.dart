@@ -40,6 +40,12 @@ const eventsURL = '/events/';
 // EVENT MEDIA
 const eventMediaURL = '/event-media/';
 
+// STATES
+const statesURL = '/states/';
+
+// CITIES
+const citiesURL = '/cities/';
+
 // ADDRESSES
 const addressesURL = '/addresses/';
 

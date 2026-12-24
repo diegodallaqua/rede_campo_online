@@ -2,6 +2,8 @@ import 'package:dart_jsonwebtoken/dart_jsonwebtoken.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rede_campo_online/core/repositories/token_repository.dart';
 
+import '../../support/fake_api.dart';
+
 String _tokenWith(Map<String, dynamic> payload) =>
     JWT(payload).sign(SecretKey('test-secret'), noIssueAt: true);
 
@@ -46,6 +48,29 @@ void main() {
         () => TokenRepository.isTokenUnexpired('not-a-jwt', now: now),
         throwsA(anything),
       );
+    });
+  });
+
+  test('getStoredAuthData restores the id and role of the logged user',
+      () async {
+    final session = {
+      'token': 'token',
+      'user': {
+        'id': 7,
+        'name': 'Ana',
+        'member_role': {'id': 1, 'name': 'Fundador'},
+      },
+    };
+
+    await FakeApi((_) => jsonResponse(session)).run(() async {
+      final repository = TokenRepository();
+      await repository.loginAPI('ana@exemplo.org', 'senha');
+
+      final user = (await repository.getStoredAuthData())?.user;
+
+      expect(user?.id, 7);
+      expect(user?.name, 'Ana');
+      expect(user?.memberRole?.name, 'Fundador');
     });
   });
 }

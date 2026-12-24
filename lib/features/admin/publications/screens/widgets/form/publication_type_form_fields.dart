@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_mobx/flutter_mobx.dart';
 import 'package:rede_campo_online/core/ui/forms/custom_text_field.dart';
 import 'package:rede_campo_online/core/ui/forms/entity_picker_field.dart';
+import 'package:rede_campo_online/core/ui/forms/organization_field.dart';
 import 'package:rede_campo_online/core/ui/widgets/date_picker.dart';
 import 'package:rede_campo_online/core/models/academic_work_types.dart';
-import 'package:rede_campo_online/core/models/organizations.dart';
 import 'package:rede_campo_online/features/books/models/books.dart';
 import 'package:rede_campo_online/features/admin/publications/models/publication_type.dart';
 import 'package:rede_campo_online/features/admin/publications/screens/widgets/form/book_cover_upload_field.dart';
@@ -236,17 +236,10 @@ class PublicationTypeFormFields extends StatelessWidget {
       ),
       const SizedBox(height: 16),
       Observer(
-        builder: (_) => EntityPickerField<Organizations>(
-          label: 'Organização',
-          icon: Icons.account_balance_outlined,
-          items: store.availableOrganizations.toList(),
-          itemId: (organization) => organization.id,
-          itemLabel: (organization) => organization.name ?? '-',
+        builder: (_) => OrganizationField(
+          organizations: store.availableOrganizations.toList(),
           selected: store.organization,
           onChanged: store.setOrganization,
-          searchHint: 'Pesquisar organização',
-          emptyLabel: 'Nenhuma organização selecionada',
-          emptyMessage: 'Nenhuma organização disponível.',
           errorText: store.organizationError,
         ),
       ),

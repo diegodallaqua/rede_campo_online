@@ -152,7 +152,7 @@ The project follows a **feature-first** architecture with a shared `core/` layer
     - `models/`: cross-cutting models (addresses, cities, states, organizations, contributors, roles, auth token, media, etc.).
     - `network/`: `ApiClient`, the single HTTP client (base URL, headers, token, and error handling).
     - `repositories/`: cross-cutting repositories (addresses, organizations, research areas, image upload, token, translation, etc.) and the generic `MediaRepository<M>`.
-    - `stores/`: base MobX stores - `BaseStore`, `PagedStore<T>` (server-paginated listings), `ClientPagedStore<T>` (listings paginated in memory), `MediaMapStore<M>`, `FilterSearchStore`, `TranslationStore`, and `UserManagerStore` (session).
+    - `stores/`: base MobX stores - `BaseStore`, `PagedStore<T>` (server-paginated listings), `ClientPagedStore<T>` (listings paginated in memory), `MediaMapStore<M>`, `FilterSearchStore`, `AddressFormStore` (new address form: states, cities, and validation), `TranslationStore`, and `UserManagerStore` (session).
     - `ui/`: reusable components - `buttons/`, `forms/`, `listing_tiles/`, `sections/`, `theme/` (`CustomColors`), and `widgets/` (including the generic admin listing widgets in `widgets/admin/`).
     - `utils/`: pure utilities (formatters, validators, placeholders, safe external links, API error message).
   - `features/`: one folder per domain (`home`, `about_us`, `news`, `projects`, `events`, `publications`, `articles`, `books`, `book_chapters`, `thesis`, `members`, `login`, `admin`). Each feature follows the same internal layout:

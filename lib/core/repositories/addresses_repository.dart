@@ -11,4 +11,15 @@ class AddressesRepository {
         query: {'take': 100},
         errorMessage: 'Erro ao buscar Endereços',
       );
+
+  Future<Addresses> create(Addresses address) async {
+    const error = 'Erro ao criar Endereço';
+    final map = await _api.post(
+      addressesURL,
+      address.toMap(),
+      errorMessage: error,
+    );
+    if (map == null) throw error;
+    return Addresses.fromMap(map);
+  }
 }

@@ -6,10 +6,10 @@ import 'package:rede_campo_online/core/ui/widgets/admin/admin_leave_guard.dart';
 import 'package:rede_campo_online/core/utils/admin_navigation.dart';
 import 'package:rede_campo_online/features/admin/screens/widgets/admin_form_scaffold.dart';
 import 'package:rede_campo_online/core/models/member_roles.dart';
-import 'package:rede_campo_online/core/models/organizations.dart';
 import 'package:rede_campo_online/core/ui/forms/custom_text_field.dart';
 import 'package:rede_campo_online/core/ui/forms/entity_picker_field.dart';
-import 'package:rede_campo_online/core/ui/forms/profile_image_field.dart';
+import 'package:rede_campo_online/core/ui/forms/image_upload_field.dart';
+import 'package:rede_campo_online/core/ui/forms/organization_field.dart';
 import 'package:rede_campo_online/core/ui/theme/custom_colors.dart';
 import 'package:rede_campo_online/core/ui/widgets/confirmation_dialog.dart';
 import 'package:rede_campo_online/features/admin/members/stores/admin_create_member_store.dart';
@@ -260,22 +260,19 @@ class _AdminCreateMemberScreenState extends State<AdminCreateMemberScreen> {
             emptyMessage: 'Nenhum papel disponível.',
             errorText: _createMemberStore.memberRoleError,
           ),
-          EntityPickerField<Organizations>(
-            label: 'Organização',
-            icon: Icons.apartment_outlined,
-            items: _createMemberStore.availableOrganizations.toList(),
-            itemId: (org) => org.id,
-            itemLabel: (org) => org.name ?? '-',
+          OrganizationField(
+            organizations: _createMemberStore.availableOrganizations.toList(),
             selected: _createMemberStore.organization,
             onChanged: _createMemberStore.setOrganization,
-            searchHint: 'Pesquisar organizações',
-            emptyLabel: 'Nenhuma organização selecionada',
-            emptyMessage: 'Nenhuma organização disponível.',
             errorText: _createMemberStore.organizationError,
           ),
         ],
         sideFields: [
-          ProfileImageField(
+          ImageUploadField(
+            label: 'Foto de Perfil',
+            icon: Icons.person_outline_rounded,
+            emptyMessage: 'Nenhuma foto selecionada',
+            circular: true,
             existingImageUrl: _createMemberStore.profilePicture,
             pickedFile: _createMemberStore.pendingProfileImage,
             onPick: _createMemberStore.setProfileImage,

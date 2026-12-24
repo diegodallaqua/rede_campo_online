@@ -1,5 +1,6 @@
 import 'package:image_picker/image_picker.dart';
 import 'package:mobx/mobx.dart';
+import 'package:rede_campo_online/core/global/injection.dart';
 import 'package:rede_campo_online/core/models/academic_work_types.dart';
 import 'package:rede_campo_online/core/models/contributor.dart';
 import 'package:rede_campo_online/core/models/contributor_roles.dart';
@@ -12,6 +13,7 @@ import 'package:rede_campo_online/core/repositories/external_authors_repository.
 import 'package:rede_campo_online/core/repositories/image_upload_repository.dart';
 import 'package:rede_campo_online/core/repositories/organizations_repository.dart';
 import 'package:rede_campo_online/core/repositories/research_areas_repository.dart';
+import 'package:rede_campo_online/core/stores/user_manager_store.dart';
 import 'package:rede_campo_online/features/admin/publications/models/publication_type.dart';
 import 'package:rede_campo_online/features/articles/models/articles.dart';
 import 'package:rede_campo_online/features/articles/repositories/articles_repository.dart';
@@ -81,6 +83,7 @@ abstract class AdminCreatePublicationStoreBase with Store {
   final _membersRepository = MembersRepository();
   final _projectsRepository = ProjectsRepository();
   final _imageUploadRepository = ImageUploadRepository();
+  final _userStore = getIt<UserManagerStore>();
   final _organizationsList = ObservableList<Organizations>();
 
   bool get editing => publication.id != null;
@@ -696,6 +699,8 @@ abstract class AdminCreatePublicationStoreBase with Store {
   }
 
   // Trabalho Acadêmico
+
+  // Sem id, é uma organização nova, criada ao salvar.
   @readonly
   Organizations? _organization;
 
@@ -724,7 +729,7 @@ abstract class AdminCreatePublicationStoreBase with Store {
   bool get _isAcademicWork => _publicationType == PublicationType.academicWork;
 
   @computed
-  bool get organizationValid => !_isAcademicWork || _organization?.id != null;
+  bool get organizationValid => !_isAcademicWork || _organization != null;
 
   String? get organizationError {
     if (!showErrors || organizationValid) return null;
@@ -824,6 +829,8 @@ abstract class AdminCreatePublicationStoreBase with Store {
     setLoading(true);
 
     try {
+      // Antes da publicação: uma falha aqui não a deixa criada pela metade.
+      await _saveNewOrganization();
       final created = await _repository.createPublication(_buildPublication());
 
       final publicationId = created.id;
@@ -856,6 +863,7 @@ abstract class AdminCreatePublicationStoreBase with Store {
     publication.research_areas = selectedResearchAreas.toList();
 
     try {
+      await _saveNewOrganization();
       await _repository.editPublication(publication);
       await _editTypeRecord();
       await _deleteRemovedContributors();
@@ -881,6 +889,22 @@ abstract class AdminCreatePublicationStoreBase with Store {
     }
 
     setLoading(false);
+  }
+
+  /// Persiste a organização nova do trabalho acadêmico. O id fica no próprio
+  /// objeto: tentar de novo não a duplica.
+  Future<void> _saveNewOrganization() async {
+    final organization = _organization;
+    if (!_isAcademicWork || organization == null || organization.id != null) {
+      return;
+    }
+
+    final created = await _organizationsRepository.create(
+      organization,
+      userId: _userStore.userId ?? 0,
+    );
+    organization.id = created.id;
+    availableOrganizations.add(organization);
   }
 
   /// Persiste contribuidores novos, criando antes os autores externos.

@@ -15,9 +15,16 @@ class AuthResponse {
     );
   }
 
+  /// Sessão salva no storage e relida por [fromMap]. `Members.toMap` é o corpo
+  /// enviado à API, sem id nem o nome do papel; por isso entram aqui.
   Map<String, dynamic> toMap() => {
         'token': token,
-        if (user != null) 'user': user!.toMap(),
+        if (user != null)
+          'user': {
+            ...user!.toMap(),
+            'id': user!.id,
+            'member_role': user!.memberRole?.toMap(),
+          },
       };
 
   @override

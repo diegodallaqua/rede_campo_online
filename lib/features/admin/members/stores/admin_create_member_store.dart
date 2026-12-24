@@ -96,6 +96,7 @@ abstract class AdminCreateMemberStoreBase with Store {
     return 'Campo obrigatório';
   }
 
+  // Sem id, é uma organização nova, criada ao salvar.
   @readonly
   Organizations? _organization;
 
@@ -103,7 +104,7 @@ abstract class AdminCreateMemberStoreBase with Store {
   void setOrganization(Organizations? value) => _organization = value;
 
   @computed
-  bool get organizationValid => _organization?.id != null;
+  bool get organizationValid => _organization != null;
 
   String? get organizationError {
     if (!showErrors || organizationValid) return null;
@@ -148,13 +149,15 @@ abstract class AdminCreateMemberStoreBase with Store {
   @computed
   bool get passwordValid {
     if (editing && _password.isEmpty) return true;
-    return _password.length >= 6 && _password.length <= 100;
+    // A API remove os espaços das pontas antes de validar.
+    final length = _password.trim().length;
+    return length >= 8 && length <= 100;
   }
 
   String? get passwordError {
     if (!showErrors || passwordValid) return null;
     if (_password.isEmpty) return 'Campo obrigatório';
-    if (_password.length < 6) return 'Mínimo de 6 caracteres';
+    if (_password.trim().length < 8) return 'Mínimo de 8 caracteres';
     return 'Máximo de 100 caracteres';
   }
 
@@ -289,12 +292,27 @@ abstract class AdminCreateMemberStoreBase with Store {
     return upload.bestUrl;
   }
 
+  /// Persiste a organização nova. O id fica no próprio objeto: tentar de novo
+  /// não a duplica.
+  Future<void> _saveNewOrganization() async {
+    final organization = _organization;
+    if (organization == null || organization.id != null) return;
+
+    final created = await _organizationsRepository.create(
+      organization,
+      userId: _userStore.userId ?? 0,
+    );
+    organization.id = created.id;
+    availableOrganizations.add(organization);
+  }
+
   @action
   Future<void> createMember() async {
     setError(null);
     setLoading(true);
 
     try {
+      await _saveNewOrganization();
       final profilePicture = await _resolveProfilePicture();
       final newMember = Members(
         memberRole: _memberRole,
@@ -323,6 +341,7 @@ abstract class AdminCreateMemberStoreBase with Store {
     setLoading(true);
 
     try {
+      await _saveNewOrganization();
       final profilePicture = await _resolveProfilePicture();
       member.memberRole = _memberRole;
       member.organization = _organization;

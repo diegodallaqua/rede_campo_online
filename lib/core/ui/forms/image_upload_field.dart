@@ -7,12 +7,15 @@ import '../../global/constants/api_constants.dart';
 import '../theme/custom_colors.dart';
 import 'form_field_shell.dart';
 
-/// Upload de imagem única (ex.: foto de perfil) em avatar circular.
+/// Upload de imagem única com miniatura (ex.: foto de perfil, logo).
 /// Mutações ficam a cargo do chamador.
-class ProfileImageField extends StatefulWidget {
-  const ProfileImageField({
+class ImageUploadField extends StatefulWidget {
+  const ImageUploadField({
     super.key,
-    this.label = 'Foto de Perfil',
+    required this.label,
+    required this.icon,
+    this.emptyMessage = 'Nenhuma imagem selecionada',
+    this.circular = false,
     this.existingImageUrl,
     this.pickedFile,
     required this.onPick,
@@ -21,6 +24,12 @@ class ProfileImageField extends StatefulWidget {
   });
 
   final String label;
+  final IconData icon;
+  final String emptyMessage;
+
+  /// Miniatura redonda e preenchida, para fotos. Senão, mostra a imagem
+  /// inteira.
+  final bool circular;
   final String? existingImageUrl;
   final XFile? pickedFile;
   final void Function(XFile file) onPick;
@@ -28,10 +37,10 @@ class ProfileImageField extends StatefulWidget {
   final String? errorText;
 
   @override
-  State<ProfileImageField> createState() => _ProfileImageFieldState();
+  State<ImageUploadField> createState() => _ImageUploadFieldState();
 }
 
-class _ProfileImageFieldState extends State<ProfileImageField> {
+class _ImageUploadFieldState extends State<ImageUploadField> {
   final _picker = ImagePicker();
   Future<Uint8List>? _thumbnail;
   XFile? _thumbnailSource;
@@ -83,7 +92,10 @@ class _ProfileImageFieldState extends State<ProfileImageField> {
                       : CustomColors.soft_border,
                   child: Row(
                     children: [
-                      _Avatar(child: _buildPreview()),
+                      _Thumbnail(
+                        circular: widget.circular,
+                        child: _buildPreview(),
+                      ),
                       const SizedBox(width: 12),
                       Expanded(
                         child: Text(
@@ -114,8 +126,8 @@ class _ProfileImageFieldState extends State<ProfileImageField> {
                   ),
                 )
               : FormFieldEmptyState(
-                  icon: Icons.person_outline_rounded,
-                  message: 'Nenhuma foto selecionada',
+                  icon: widget.icon,
+                  message: widget.emptyMessage,
                   hasError: hasError,
                 ),
         ),
@@ -125,12 +137,18 @@ class _ProfileImageFieldState extends State<ProfileImageField> {
   }
 
   Widget _buildPreview() {
+    final fit = widget.circular ? BoxFit.cover : BoxFit.contain;
+
     if (widget.pickedFile != null) {
       return FutureBuilder<Uint8List>(
         future: _thumbnailFor(widget.pickedFile!),
         builder: (context, snapshot) {
           if (snapshot.hasData) {
-            return Image.memory(snapshot.data!, fit: BoxFit.cover);
+            return Image.memory(
+              snapshot.data!,
+              fit: fit,
+              errorBuilder: (_, __, ___) => _placeholder(),
+            );
           }
           return _placeholder();
         },
@@ -139,7 +157,7 @@ class _ProfileImageFieldState extends State<ProfileImageField> {
     if (_hasExisting) {
       return Image.network(
         _existingUrl,
-        fit: BoxFit.cover,
+        fit: fit,
         errorBuilder: (_, __, ___) => _placeholder(),
       );
     }
@@ -148,20 +166,21 @@ class _ProfileImageFieldState extends State<ProfileImageField> {
 
   Widget _placeholder() => Container(
         color: CustomColors.placeholder_surface,
-        child: const Icon(Icons.person_rounded,
-            size: 26, color: CustomColors.placeholder_icon),
+        child:
+            Icon(widget.icon, size: 26, color: CustomColors.placeholder_icon),
       );
 }
 
-class _Avatar extends StatelessWidget {
-  const _Avatar({required this.child});
+class _Thumbnail extends StatelessWidget {
+  const _Thumbnail({required this.circular, required this.child});
 
+  final bool circular;
   final Widget child;
 
   @override
   Widget build(BuildContext context) {
-    return ClipOval(
-      child: SizedBox(width: 54, height: 54, child: child),
-    );
+    final image = SizedBox(width: 54, height: 54, child: child);
+    if (circular) return ClipOval(child: image);
+    return ClipRRect(borderRadius: BorderRadius.circular(6), child: image);
   }
 }

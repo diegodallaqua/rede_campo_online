@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:rede_campo_online/core/ui/buttons/custom_segmented_button.dart';
 import 'package:rede_campo_online/core/ui/forms/admin_input_decoration.dart';
 import 'package:rede_campo_online/core/ui/forms/form_field_shell.dart';
 import 'package:rede_campo_online/core/ui/theme/custom_colors.dart';
+import 'package:rede_campo_online/core/ui/widgets/admin/admin_dialog_scaffold.dart';
 import 'package:rede_campo_online/core/ui/widgets/custom_search_bar.dart';
 import 'package:rede_campo_online/core/utils/formatters.dart';
 import 'package:rede_campo_online/core/models/contributor.dart';
@@ -142,17 +144,10 @@ class _ContributorDialogState extends State<ContributorDialog> {
 
   @override
   Widget build(BuildContext context) {
-    return AlertDialog(
-      backgroundColor: Colors.white,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      title: const Text(
-        'Adicionar Contribuidor',
-        style: TextStyle(
-          fontWeight: FontWeight.w700,
-          color: CustomColors.midnight_slate,
-          fontSize: 17,
-        ),
-      ),
+    return AdminDialogScaffold(
+      title: 'Adicionar Contribuidor',
+      confirmLabel: 'Adicionar',
+      onConfirm: _confirm,
       content: SizedBox(
         width: 400,
         height: MediaQuery.sizeOf(context).height * 0.5,
@@ -191,34 +186,11 @@ class _ContributorDialogState extends State<ContributorDialog> {
           ),
         ),
       ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: const Text(
-            'Cancelar',
-            style: TextStyle(color: CustomColors.neutral_gray),
-          ),
-        ),
-        ElevatedButton(
-          style: ElevatedButton.styleFrom(
-            backgroundColor: CustomColors.copper_spice,
-            foregroundColor: Colors.white,
-            shape:
-                RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-            elevation: 0,
-          ),
-          onPressed: _confirm,
-          child: const Text(
-            'Adicionar',
-            style: TextStyle(fontWeight: FontWeight.w600),
-          ),
-        ),
-      ],
     );
   }
 
   Widget _buildTypeToggle() {
-    return SegmentedButton<bool>(
+    return CustomSegmentedButton<bool>(
       segments: const [
         ButtonSegment(
           value: false,
@@ -231,25 +203,8 @@ class _ContributorDialogState extends State<ContributorDialog> {
           icon: Icon(Icons.person_add_alt_outlined, size: 16),
         ),
       ],
-      selected: {_isExternal},
-      onSelectionChanged: (selection) =>
-          setState(() => _isExternal = selection.first),
-      style: ButtonStyle(
-        foregroundColor: MaterialStateProperty.resolveWith(
-          (states) => states.contains(MaterialState.selected)
-              ? Colors.white
-              : CustomColors.midnight_slate,
-        ),
-        backgroundColor: MaterialStateProperty.resolveWith(
-          (states) => states.contains(MaterialState.selected)
-              ? CustomColors.copper_spice
-              : Colors.transparent,
-        ),
-        textStyle: MaterialStateProperty.all(
-          const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
-        ),
-      ),
-      showSelectedIcon: false,
+      selected: _isExternal,
+      onChanged: (value) => setState(() => _isExternal = value),
     );
   }
 
