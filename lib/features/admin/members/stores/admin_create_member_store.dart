@@ -96,6 +96,7 @@ abstract class AdminCreateMemberStoreBase with Store {
     return 'Campo obrigatório';
   }
 
+  // Sem id, é uma organização nova, criada ao salvar.
   @readonly
   Organizations? _organization;
 
@@ -103,7 +104,7 @@ abstract class AdminCreateMemberStoreBase with Store {
   void setOrganization(Organizations? value) => _organization = value;
 
   @computed
-  bool get organizationValid => _organization?.id != null;
+  bool get organizationValid => _organization != null;
 
   String? get organizationError {
     if (!showErrors || organizationValid) return null;
@@ -289,12 +290,27 @@ abstract class AdminCreateMemberStoreBase with Store {
     return upload.bestUrl;
   }
 
+  /// Persiste a organização nova. O id fica no próprio objeto: tentar de novo
+  /// não a duplica.
+  Future<void> _saveNewOrganization() async {
+    final organization = _organization;
+    if (organization == null || organization.id != null) return;
+
+    final created = await _organizationsRepository.create(
+      organization,
+      userId: _userStore.userId ?? 0,
+    );
+    organization.id = created.id;
+    availableOrganizations.add(organization);
+  }
+
   @action
   Future<void> createMember() async {
     setError(null);
     setLoading(true);
 
     try {
+      await _saveNewOrganization();
       final profilePicture = await _resolveProfilePicture();
       final newMember = Members(
         memberRole: _memberRole,
@@ -323,6 +339,7 @@ abstract class AdminCreateMemberStoreBase with Store {
     setLoading(true);
 
     try {
+      await _saveNewOrganization();
       final profilePicture = await _resolveProfilePicture();
       member.memberRole = _memberRole;
       member.organization = _organization;
