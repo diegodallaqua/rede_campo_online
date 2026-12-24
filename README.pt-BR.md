@@ -152,7 +152,7 @@ O projeto segue uma arquitetura **feature-first** com uma camada `core/` compart
     - `models/`: modelos transversais (endereços, cidades, estados, organizações, contribuidores, papéis, token de autenticação, mídias etc.).
     - `network/`: `ApiClient`, o cliente HTTP único (URL base, cabeçalhos, token e tratamento de erros).
     - `repositories/`: repositórios transversais (endereços, organizações, áreas de pesquisa, upload de imagens, token, tradução etc.) e o genérico `MediaRepository<M>`.
-    - `stores/`: stores MobX base - `BaseStore`, `PagedStore<T>` (listagens paginadas no servidor), `ClientPagedStore<T>` (listagens paginadas em memória), `MediaMapStore<M>`, `FilterSearchStore`, `TranslationStore` e `UserManagerStore` (sessão).
+    - `stores/`: stores MobX base - `BaseStore`, `PagedStore<T>` (listagens paginadas no servidor), `ClientPagedStore<T>` (listagens paginadas em memória), `MediaMapStore<M>`, `FilterSearchStore`, `AddressFormStore` (formulário de novo endereço: estados, cidades e validação), `TranslationStore` e `UserManagerStore` (sessão).
     - `ui/`: componentes reutilizáveis - `buttons/`, `forms/`, `listing_tiles/`, `sections/`, `theme/` (`CustomColors`) e `widgets/` (incluindo os genéricos de listagem administrativa em `widgets/admin/`).
     - `utils/`: utilitários puros (formatadores, validadores, placeholders, links externos seguros, mensagem de erro da API).
   - `features/`: uma pasta por domínio (`home`, `about_us`, `news`, `projects`, `events`, `publications`, `articles`, `books`, `book_chapters`, `thesis`, `members`, `login`, `admin`). Cada feature repete o mesmo formato interno:
