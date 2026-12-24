@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:rede_campo_online/core/ui/forms/form_field_shell.dart';
-import 'package:rede_campo_online/core/ui/theme/custom_colors.dart';
+import 'package:rede_campo_online/core/ui/forms/selection_field.dart';
 import 'package:rede_campo_online/core/ui/widgets/dialogs/entity_picker_dialog.dart';
 
 /// Campo de seleção única que abre um EntityPickerDialog com busca.
@@ -55,68 +54,16 @@ class EntityPickerField<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final hasError = errorText != null;
+    final item = selected;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        FormFieldShell(
-          label: label,
-          actionIcon: Icons.tune_rounded,
-          actionLabel: selected == null ? 'Selecionar' : 'Alterar',
-          onAction: () => _openDialog(context),
-          child: selected == null
-              ? FormFieldEmptyState(
-                  icon: icon,
-                  message: emptyLabel,
-                  hasError: hasError,
-                )
-              : FormFieldContentBox(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                  borderColor: hasError
-                      ? CustomColors.danger_red
-                      : CustomColors.soft_border,
-                  child: Row(
-                    children: [
-                      Icon(
-                        icon,
-                        size: 18,
-                        color: CustomColors.midnight_slate.withOpacity(0.38),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Text(
-                          itemLabel(selected as T),
-                          style: const TextStyle(
-                            fontSize: 14,
-                            color: CustomColors.midnight_slate,
-                          ),
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                      if (onClear != null) ...[
-                        const SizedBox(width: 8),
-                        IconButton(
-                          onPressed: onClear,
-                          icon: const Icon(Icons.close_rounded, size: 18),
-                          tooltip: 'Remover seleção',
-                          color: CustomColors.muted_text,
-                          visualDensity: VisualDensity.compact,
-                          padding: EdgeInsets.zero,
-                          constraints: const BoxConstraints(
-                            minWidth: 32,
-                            minHeight: 32,
-                          ),
-                        ),
-                      ],
-                    ],
-                  ),
-                ),
-        ),
-        if (hasError) FieldErrorText(message: errorText!),
-      ],
+    return SelectionField(
+      label: label,
+      icon: icon,
+      value: item == null ? null : itemLabel(item),
+      onSelect: () => _openDialog(context),
+      onClear: onClear,
+      emptyLabel: emptyLabel,
+      errorText: errorText,
     );
   }
 }
