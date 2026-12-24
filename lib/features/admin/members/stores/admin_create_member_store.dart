@@ -149,13 +149,15 @@ abstract class AdminCreateMemberStoreBase with Store {
   @computed
   bool get passwordValid {
     if (editing && _password.isEmpty) return true;
-    return _password.length >= 6 && _password.length <= 100;
+    // A API remove os espaços das pontas antes de validar.
+    final length = _password.trim().length;
+    return length >= 8 && length <= 100;
   }
 
   String? get passwordError {
     if (!showErrors || passwordValid) return null;
     if (_password.isEmpty) return 'Campo obrigatório';
-    if (_password.length < 6) return 'Mínimo de 6 caracteres';
+    if (_password.trim().length < 8) return 'Mínimo de 8 caracteres';
     return 'Máximo de 100 caracteres';
   }
 

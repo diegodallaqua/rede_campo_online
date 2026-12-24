@@ -136,4 +136,46 @@ void main() {
       });
     });
   });
+
+  group('AdminCreateMemberStore password', () {
+    /// Confere o erro de cada senha; null significa senha válida.
+    Future<void> expectErrors(Members member, Map<String, String?> cases) =>
+        FakeApi(_respond).run(() async {
+          final store = AdminCreateMemberStore(member)..invalidSendPressed();
+
+          cases.forEach((password, error) {
+            store.setPassword(password);
+            expect(store.passwordError, error, reason: '"$password"');
+            expect(store.passwordValid, error == null, reason: '"$password"');
+          });
+        });
+
+    test('must have from 8 to 100 characters', () async {
+      await expectErrors(Members(), {
+        '': 'Campo obrigatório',
+        'a' * 7: 'Mínimo de 8 caracteres',
+        'a' * 8: null,
+        'a' * 100: null,
+        'a' * 101: 'Máximo de 100 caracteres',
+      });
+    });
+
+    test('ignores leading and trailing spaces when counting', () async {
+      await expectErrors(Members(), {
+        ' ' * 8: 'Mínimo de 8 caracteres',
+        ' ${'a' * 7} ': 'Mínimo de 8 caracteres',
+        ' ${'a' * 8} ': null,
+        ' ${'a' * 100} ': null,
+        'abc defg': null,
+      });
+    });
+
+    test('is optional when editing, but validated if filled', () async {
+      await expectErrors(Members(id: 1), {
+        '': null,
+        'a' * 7: 'Mínimo de 8 caracteres',
+        'a' * 8: null,
+      });
+    });
+  });
 }
