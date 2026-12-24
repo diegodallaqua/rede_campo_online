@@ -9,7 +9,7 @@ import 'package:rede_campo_online/core/models/member_roles.dart';
 import 'package:rede_campo_online/core/models/organizations.dart';
 import 'package:rede_campo_online/core/ui/forms/custom_text_field.dart';
 import 'package:rede_campo_online/core/ui/forms/entity_picker_field.dart';
-import 'package:rede_campo_online/core/ui/forms/profile_image_field.dart';
+import 'package:rede_campo_online/core/ui/forms/image_upload_field.dart';
 import 'package:rede_campo_online/core/ui/theme/custom_colors.dart';
 import 'package:rede_campo_online/core/ui/widgets/confirmation_dialog.dart';
 import 'package:rede_campo_online/features/admin/members/stores/admin_create_member_store.dart';
@@ -275,7 +275,11 @@ class _AdminCreateMemberScreenState extends State<AdminCreateMemberScreen> {
           ),
         ],
         sideFields: [
-          ProfileImageField(
+          ImageUploadField(
+            label: 'Foto de Perfil',
+            icon: Icons.person_outline_rounded,
+            emptyMessage: 'Nenhuma foto selecionada',
+            circular: true,
             existingImageUrl: _createMemberStore.profilePicture,
             pickedFile: _createMemberStore.pendingProfileImage,
             onPick: _createMemberStore.setProfileImage,
